@@ -1,0 +1,166 @@
+{
+  "looks": [
+    {
+      "id": "women-1",
+      "line": "women",
+      "name": "Шерстяной жакет",
+      "description": "Чёткое плечо и широкие брюки.",
+      "referencePriceUSD": 3450,
+      "referenceURL": "https://www.loewe.com/usa/en/women/womenswear",
+      "sketch": "assets/women-1-sketch.jpg",
+      "photo": "assets/women-1-photo.jpg"
+    },
+    {
+      "id": "women-2",
+      "line": "women",
+      "name": "Песочный тренч",
+      "description": "Длинный силуэт и пояс на талии.",
+      "referencePriceUSD": 3990,
+      "referenceURL": "https://www.loewe.com/usa/en/women/womenswear",
+      "sketch": "assets/women-2-sketch.jpg",
+      "photo": "assets/women-2-photo.jpg"
+    },
+    {
+      "id": "women-3",
+      "line": "women",
+      "name": "Атласное платье",
+      "description": "Винный оттенок и струящаяся ткань.",
+      "referencePriceUSD": 1950,
+      "referenceURL": "https://www.loewe.com/usa/en/women/womenswear",
+      "sketch": "assets/women-3-sketch.jpg",
+      "photo": "assets/women-3-photo.jpg"
+    },
+    {
+      "id": "women-4",
+      "line": "women",
+      "name": "Трикотаж и юбка миди",
+      "description": "Молочный верх и юбка цвета какао.",
+      "referencePriceUSD": 1500,
+      "referenceURL": "https://www.loewe.com/usa/en/women/womenswear",
+      "sketch": "assets/women-4-sketch.jpg",
+      "photo": "assets/women-4-photo.jpg"
+    },
+    {
+      "id": "women-5",
+      "line": "women",
+      "name": "Деним индиго",
+      "description": "Прямая куртка и джинсы в тон.",
+      "referencePriceUSD": 1150,
+      "referenceURL": "https://www.loewe.com/usa/en/women/womenswear",
+      "sketch": "assets/women-5-sketch.jpg",
+      "photo": "assets/women-5-photo.jpg"
+    },
+    {
+      "id": "women-6",
+      "line": "women",
+      "name": "Кожаный бомбер",
+      "description": "Объёмный верх и графитовые брюки.",
+      "referencePriceUSD": 6990,
+      "referenceURL": "https://www.loewe.com/usa/en/women/womenswear",
+      "sketch": "assets/women-6-sketch.jpg",
+      "photo": "assets/women-6-photo.jpg"
+    },
+    {
+      "id": "men-1",
+      "line": "men",
+      "name": "Двубортный костюм",
+      "description": "Графитовая шерсть и строгая линия плеча.",
+      "referencePriceUSD": 2990,
+      "referenceURL": "https://www.loewe.com/usa/en/men/menswear",
+      "sketch": "assets/men-1-sketch.jpg",
+      "photo": "assets/men-1-photo.jpg"
+    },
+    {
+      "id": "men-2",
+      "line": "men",
+      "name": "Пальто цвета кэмел",
+      "description": "Удлинённый силуэт и широкий лацкан.",
+      "referencePriceUSD": 4500,
+      "referenceURL": "https://www.therow.com/collections/sale-men-jackets-outerwear",
+      "sketch": "assets/men-2-sketch.jpg",
+      "photo": "assets/men-2-photo.jpg"
+    },
+    {
+      "id": "men-3",
+      "line": "men",
+      "name": "Куртка-авиатор",
+      "description": "Коричневая кожа и свободная посадка.",
+      "referencePriceUSD": 9500,
+      "referenceURL": "https://www.loewe.com/usa/en/men/menswear/leather",
+      "sketch": "assets/men-3-sketch.jpg",
+      "photo": "assets/men-3-photo.jpg"
+    },
+    {
+      "id": "men-4",
+      "line": "men",
+      "name": "Джемпер и брюки со складками",
+      "description": "Молочный трикотаж и оливковый низ.",
+      "referencePriceUSD": 1350,
+      "referenceURL": "https://www.loewe.com/usa/en/men/menswear/knitwear",
+      "sketch": "assets/men-4-sketch.jpg",
+      "photo": "assets/men-4-photo.jpg"
+    },
+    {
+      "id": "men-5",
+      "line": "men",
+      "name": "Рабочая куртка из денима",
+      "description": "Плотный индиго и прямой крой.",
+      "referencePriceUSD": 1850,
+      "referenceURL": "https://www.loewe.com/usa/en/men/menswear/denim",
+      "sketch": "assets/men-5-sketch.jpg",
+      "photo": "assets/men-5-photo.jpg"
+    },
+    {
+      "id": "men-6",
+      "line": "men",
+      "name": "Льняные брюки и рубашка-куртка",
+      "description": "Светлый лён и приглушённый серо-бежевый верх.",
+      "referencePriceUSD": 1550,
+      "referenceURL": "https://www.loewe.com/usa/en/men/menswear/denim",
+      "sketch": "assets/men-6-sketch.jpg",
+      "photo": "assets/men-6-photo.jpg"
+    }
+  ],
+  "stylingIdeas": [
+    [
+      "Рабочий день",
+      "Жакет и широкие брюки. Добавьте тонкий трикотаж и лоферы.",
+      "women-1"
+    ],
+    [
+      "Вечерний выход",
+      "Винное платье и минимум украшений. На плечи можно накинуть длинное пальто.",
+      "women-3"
+    ],
+    [
+      "Городские выходные",
+      "Деним индиго и светлая футболка. Сочетайте с замшевой обувью.",
+      "men-5"
+    ],
+    [
+      "Мягкий формальный образ",
+      "Пальто цвета кэмел, тёмная водолазка и светлые брюки.",
+      "men-2"
+    ],
+    [
+      "Дождь на бульваре",
+      "Затяните пояс тренча чуть сбоку. Узкая полоска манжеты внизу рукава свяжет светлую рубашку с песочной тканью.",
+      "women-2"
+    ],
+    [
+      "После галереи",
+      "Заправьте край тонкого джемпера за пояс юбки. Открытая линия талии подчеркнёт разницу между трикотажем и плотной тканью миди.",
+      "women-4"
+    ],
+    [
+      "В дороге",
+      "Оставьте авиатор расстёгнутым поверх гладкой водолазки. Прямые тёмные брюки уравновесят объём кожи на плечах.",
+      "men-3"
+    ],
+    [
+      "Летняя мастерская",
+      "Подверните рукава рубашки-куртки и оставьте брюки полной длины. Светлая замша поддержит мягкую фактуру льна.",
+      "men-6"
+    ]
+  ]
+}
