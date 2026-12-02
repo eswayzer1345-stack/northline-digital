@@ -105,7 +105,7 @@ footer { padding-block: 22px; color: var(--muted); font-size: 14px }
 
 .nz-scene{--k:1.25;position:relative;height:370px;perspective:1100px}
 .ob{position:absolute;left:50%;top:54%;width:0;height:0;display:none;transform-style:preserve-3d;transform:scale(var(--k)) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .25s ease-out;animation:nin .6s ease}@keyframes nin{from{opacity:0}}
-.nz .tx,.nzr,.nzb,.nzo,.nlift{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.nz-scene .tx,.nzr,.nzb,.nzo{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 @keyframes nspin{to{transform:rotateY(360deg)}}@keyframes nrot{to{rotate:360deg}}
 .nzo{top:var(--y);animation:nspin var(--t) linear infinite;animation-delay:var(--d)}.nzo>i{position:absolute;left:0;top:0;animation:nbb var(--t) linear infinite;animation-delay:var(--d)}
 @keyframes nbb{from{transform:translateX(var(--r)) rotateY(0)}to{transform:translateX(var(--r)) rotateY(-360deg)}}
