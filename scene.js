@@ -34,7 +34,9 @@
     precision highp float;
     uniform vec2 res, center;
     uniform float travel, assembled, tipY, split, focal, cameraZ, mobile;
-    uniform vec3 touch[6];
+    uniform vec3 touch[6], tap;
+    uniform float seamTime;
+    float contactLight;
     const vec3 champagne=${col('champagne')}, jade=${col('jade')}, ivoryColor=${col('ivory')}, ink=${col('ink')};
     const float depth=.235, kerf=${number(halfGap)};
     struct Hit {float t; vec3 n; vec2 uv; float edge; float side; float cutDistance;};
@@ -103,6 +105,68 @@
       float aa=clamp(footprint*.55,.035,.25);
       return mix(led(cells,.155,aa),.075,smoothstep(.22,.80,footprint));
     }
+    float tapWave(vec2 uv){
+      if(tap.z<0.)return 0.;
+      float d=length((uv-tap.xy)*res/min(res.x,res.y));
+      float t=clamp(tap.z/1.05,0.,1.);
+      float ring=(d-(.012+.38*t))/(.026+.016*t);
+      return (1.-smoothstep(.42,1.,t))*(exp(-d*d*520.)*(1.-t)+1.4*exp(-ring*ring));
+    }
+    // A terraced strip of square columns in world space. Intersect each row
+    // front to back, so the tops, side faces and the silhouette all move.
+    void pixelSeam(vec3 ro,vec3 rd,inout float nearest,inout vec3 color){
+      const float pitch=.124;
+      float farT=(entrance-ro.z)/rd.z;
+      float nearT=(entrance+10.*pitch-ro.z)/rd.z;
+      float wallY=rd.y*farT+radius;
+      if(travel>=.215 || nearT>=nearest || wallY>1.10 || rd.y>=0.)return;
+      float envelope=1.-smoothstep(.075,.215,travel);
+      float tapX=(tap.x-center.x)*2.*res.x/res.y*(ro.z-entrance)/focal;
+      vec3 invRay=sign(rd+vec3(.0000001))/max(abs(rd),vec3(.000001));
+      for(int row=9;row>=0;row--){
+        float z=entrance+(float(row)+.5)*pitch;
+        float startT=(z+.5*pitch-ro.z)/rd.z;
+        if(startT>=nearest)break;
+        vec3 start=ro+startT*rd;
+        if(start.y+radius>1.13)continue;
+        float column=floor(start.x/pitch);
+        for(int i=0;i<3;i++){
+          float id=column+float(i)*sign(rd.x);
+          float x=(id+.5)*pitch;
+          float seed=hash(vec2(id,float(row)));
+          float back=1.-float(row)/10.;
+          float phase=1.60*x+.44*float(row)-seamTime*1.72;
+          float wave=.5+.5*cos(phase+.42*sin(x*.85+seamTime*.46));
+          float crest=wave*wave;
+          float impulse=0.;
+          if(tap.z>=0.){
+            float delta=(abs(x-tapX)-tap.z*3.5)/.53;
+            impulse=exp(-delta*delta)*(1.-smoothstep(.32,1.05,tap.z));
+          }
+          float height=envelope*(.015+back*back*(.095+.34*crest)+(.045+.12*back)*crest+.09*seed*back+.25*impulse);
+          vec3 lo=vec3(x-pitch*.474,-radius,z-pitch*.474);
+          vec3 hi=vec3(x+pitch*.474,-radius+height,z+pitch*.474);
+          vec3 b0=(lo-ro)*invRay,b1=(hi-ro)*invRay;
+          vec3 enter=min(b0,b1),leave=max(b0,b1);
+          float t=max(max(enter.x,enter.y),enter.z);
+          if(t<=0.||t>=nearest||t>min(min(leave.x,leave.y),leave.z))continue;
+          nearest=t;
+          vec3 point=(ro+t*rd-lo)/(hi-lo);
+          bool top=enter.y>=max(enter.x,enter.z);
+          bool side=enter.x>enter.z;
+          vec2 uv=top?point.xz:side?point.zy:point.xy;
+          vec2 edges=min(uv,1.-uv);
+          float bevel=1.-smoothstep(.01,.095,min(edges.x,edges.y));
+          vec3 alloy=mix(jade,champagne,.22+.66*crest);
+          float light=(.22+.56*crest+.23*impulse)*(top?1.:side?.50:.34);
+          float facet=top?.17:.06;
+          float emitter=led(uv*3.,.21,.13)*(facet+.18*crest);
+          float underCopy=mix(.43,1.,max(mobile,smoothstep(.22,.55,gl_FragCoord.x/res.x)));
+          color=ink*.55+underCopy*alloy*(light*(.53+.25*seed)+bevel*(.03+.095*crest)+emitter);
+          color+=champagne*contactLight*(.30+bevel*.38);
+        }
+      }
+    }
     float squareEdge(vec2 p,float extent,float corner){
       vec2 d=abs(p)-(extent-corner);
       return length(max(d,0.))+min(max(d.x,d.y),0.)-corner;
@@ -124,7 +188,7 @@
         vec3 surround=mix(ink*1.35,champagne*.69,exitLight);
         vec3 color=mix(sky,surround,smoothstep(-.012,.025,border));
         color+=champagne*exp(-abs(border)*44.)*(.14+.15*exitLight);
-        return mix(color,ivoryColor,smoothstep(.90,.984,travel)*.78);
+        return mix(color+champagne*contactLight*.28,ivoryColor,smoothstep(.90,.984,travel)*.78);
       }
       vec3 hit=ro+rd*wallT;
       bool side=sideT.x<sideT.y;
@@ -142,6 +206,7 @@
       float dots=lattice(grid,pixel*12.);
       float corner=exp(-abs(radius-abs(across))*16.);
       vec3 color=material*(side?.79:floorFace?.86:.64)+jade*dots*(side?.27:floorFace?.19:.14);
+      color+=champagne*contactLight*(.12+1.15*dots);
       color+=jade*(corner*.13+.11*exp(-axial*.5)*(.5+.5*across/radius));
       float band=1.-smoothstep(.07,.17,stripe);
       float filament=exp(-stripe/max(.021,pixel*.64));
@@ -184,9 +249,11 @@
       if(through && !floorFace && travel>.025){
         color=mix(color,corridor(ro,rd),smoothstep(.025,.14,travel));
       }
+      color+=champagne*contactLight*(.14+1.65*dots);
+      pixelSeam(ro,rd,solidT,color);
       if(logoOpacity>.001){
         Hit h=traceLogo(ro,rd);
-        if(h.t<solidT){solidT=h.t;color=mix(color,surface(h,(ro+rd*h.t).y),logoOpacity);}
+        if(h.t<solidT){solidT=h.t;color=mix(color,surface(h,(ro+rd*h.t).y)+champagne*contactLight*(.22+led(h.uv*29.,.25,.12)),logoOpacity);}
         float tAxis=-dot(ro.xz,rd.xz)/max(.00001,dot(rd.xz,rd.xz));
         vec3 axisPoint=ro+rd*tAxis;
         float dist=length(axisPoint.xz);
@@ -202,6 +269,7 @@
     }
     void main(){
       vec2 uv=gl_FragCoord.xy/res;
+      contactLight=tapWave(uv);
       vec2 q=(uv-center)*vec2(res.x/res.y,1.)*2.;
       vec3 ro=vec3(0.,0.,cameraZ),rd=normalize(vec3(q,-focal));
       float frontT=(entrance-ro.z)/rd.z;
@@ -309,7 +377,7 @@
         p=program(gl);triangle=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,triangle);
         gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
         pos=gl.getAttribLocation(p,'pos');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-        loc=Object.fromEntries(['res','center','travel','assembled','tipY','split','focal','cameraZ','mobile','touch[0]'].map(k=>[k,gl.getUniformLocation(p,k)]));
+        loc=Object.fromEntries(['res','center','travel','assembled','tipY','split','focal','cameraZ','mobile','seamTime','tap','touch[0]'].map(k=>[k,gl.getUniformLocation(p,k)]));
         particles=assemblyPoints(gl);live=true;
       }catch(err){console.warn('Northline 3D',err.message)}
     };
@@ -325,7 +393,7 @@
       if(destination!==root){
         root.classList.remove('live');root=destination;root.append(canvas);
       }
-      const {progress,seconds,fixed,pointers}=state;
+      const {progress,seconds,fixed,pointers,seamTime=0,tap}=state;
       const phone=root.clientWidth<=680, height=root.clientHeight;
       const aspect=root.clientWidth/height;
       const cX=closing?.5:phone?.46:.717;
@@ -344,6 +412,8 @@
       if(w!==previousW||h!==previousH){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);previousW=w;previousH=h}
       gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,triangle);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
       gl.uniform2f(loc.res,w,h);gl.uniform2f(loc.center,x,y);
+      gl.uniform1f(loc.seamTime,seamTime);
+      gl.uniform3f(loc.tap,tap?.x??0,1-(tap?.y??0),tap?.age??-1);
       gl.uniform1f(loc.travel,progress);gl.uniform1f(loc.focal,focal);
       gl.uniform1f(loc.cameraZ,cameraPosition(progress));gl.uniform1f(loc.mobile,phone?1:0);
       const settled=fixed||closing;

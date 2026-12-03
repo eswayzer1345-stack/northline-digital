@@ -151,7 +151,11 @@ dialog::backdrop{background:#08090bc9;backdrop-filter:blur(7px)}body:has(dialog[
 .light-exit .scene-bars a[aria-current]::after,.light-exit .motion i{background:var(--ink)}
 .light-exit .motion.off i:first-child{background:transparent;border-left-color:var(--ink)}
 .contact-btn,.work-btn,.project-button,.scene-bars a,.motion{transition:scale 145ms ease,background-color 145ms ease;touch-action:pan-y pinch-zoom}
-.pressed:is(.contact-btn,.work-btn,.project-button,.scene-bars a,.motion){scale:.973}
+.pressed:is(.contact-btn,.work-btn,.project-button,.scene-bars a,.motion){scale:.956}
+.contact-btn.pressed,.work-btn.pressed{box-shadow:inset 0 0 0 2px currentColor;background-color:var(--champagne);color:var(--ink)}
+.project-button.pressed .project-figure{outline:3px solid var(--champagne);outline-offset:-3px}
+.scene-bars a.pressed{background:rgb(216 188 137 / .24)}
+.tap-pixels{position:absolute;z-index:2;pointer-events:none;width:7px;height:7px;translate:-50% -50%;background:var(--champagne);box-shadow:10px 0 #d8bc899c,-10px 0 #d8bc899c,0 10px #d8bc899c,0 -10px #d8bc899c}
 .motion.pressed{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}
 .scene-bars a.pressed::after{background:var(--champagne);height:3px}
 @media(any-pointer:coarse){
