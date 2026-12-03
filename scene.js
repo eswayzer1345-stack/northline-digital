@@ -33,7 +33,7 @@
   const fragment = `
     precision highp float;
     uniform vec2 res, center;
-    uniform float travel, assembled, tipY, split, modelScale;
+    uniform float travel, assembled, tipY, split, focal, cameraZ, mobile;
     uniform vec3 touch[6];
     const vec3 champagne=${col('champagne')}, jade=${col('jade')}, ivoryColor=${col('ivory')}, ink=${col('ink')};
     const float depth=.235, kerf=${number(halfGap)};
@@ -61,7 +61,7 @@
       mat3 inv=invModel();ro=inv*ro;rd=inv*rd;
       vec3 invRay=mix(vec3(-1.),vec3(1.),step(vec3(0.),rd))/max(abs(rd),vec3(.000001));
       Hit h=Hit(999.,vec3(0.),vec2(0.),0.,0.,0.);
-      vec3 d=vec3((1.-assembled)*.32+split,0.,-(1.-assembled)*1.1);
+      vec3 d=vec3(split,0.,0.);
       part0(ro,rd,invRay,-d,h);part1(ro,rd,invRay,d,h);return h;
     }
     float led(vec2 grid,float radius,float aa){
@@ -96,107 +96,122 @@
         glow+=(exp(-dot(d,d)*540.)+.65*delayed)*touch[i].z;
       }return min(glow,1.8);
     }
-    vec3 room(vec2 uv){
-      vec2 q=(uv-center)*vec2(res.x/res.y,1.)*2.;
-      float zoom=smoothstep(.015,.245,travel);
-      float camZ=mix(4.65,.17,zoom);
-      vec3 ro=vec3(0.,0.,camZ);
-      vec3 rd=normalize(vec3(q,-1.72*modelScale));
-      float back=(-2.45-ro.z)/rd.z;
-      float ground=rd.y<-.001 ? -1.46/rd.y : 999.;
-      float isFloor=step(ground,back);
-      vec3 p=ro+rd*min(ground,back);
-      vec2 plane=mix(p.xy,p.xz,isFloor);
-      vec2 grid=plane*mix(13.,14.,isFloor);
-      float nearest=length(fract(grid)-.5), cell=hash(floor(grid));
-      float shade=exp(-p.x*p.x*.10)*exp(-abs(p.y)*.18);
-      float glow=cursorGlow(uv,isFloor);
-      float dots=1.-smoothstep(.085,.225,nearest);
-      float landed=1.-smoothstep(-1.46,-1.23,tipY);
-      float broad=exp(-dot(q*vec2(.85,1.),q)*1.5);
-      vec3 color=ink*.51+mix(jade,champagne,.32)*(.014+.077*broad);
-      float panel=pow(max(0.,1.-abs(sin(plane.x*1.12))),30.);
-      color+=champagne*panel*.016*shade;
-      color+=(mix(jade,champagne,shade*.48)*(.11+shade*.36)*(.52+.65*cell)+glow*champagne)*dots;
-      if(isFloor>.5){
-        float pool=exp(-p.x*p.x*1.25-(p.z-.2)*(p.z-.2)*.75);
-        color=ink*.40+champagne*(.012+pool*.11)+champagne*dots*(.10+pool*.39+glow*.8)*(.35+cell*.7);
-        float horizon=exp(-abs(p.z+2.45)*14.);
-        color+=champagne*horizon*.055*shade;
-        if(abs(p.x)<2.4 && p.z<3.){
-          vec3 reflected=vec3(rd.x,-rd.y,rd.z);
-          Hit r=traceLogo(p+.002*reflected,reflected);
-          if(r.t<40.)color+=surface(r,(p+reflected*r.t).y)*(.105+.12*exp(-abs(p.z)))*(.57+.43*hash(floor(uv*res*.7)));
-        }
-        color+=champagne*exp(-abs(p.x)*12.)*exp(-abs(p.z)*.76)*(.33+cell*.12)*landed;
-      }
-      float solidT=min(back,ground);
-      Hit h=traceLogo(ro,rd);
-      if(h.t<solidT){solidT=h.t;color=surface(h,(ro+rd*h.t).y);}
-      // Closest approach to the vertical light in the slit, limited by the first
-      // solid the camera ray encounters. The metal can occlude the light.
-      float tAxis=-dot(ro.xz,rd.xz)/max(.00001,dot(rd.xz,rd.xz));
-      vec3 axisPoint=ro+rd*tAxis;
-      float radius=length(axisPoint.xz);
-      float pixelWidth=2.*camZ/(1.72*modelScale*res.y);
-      float width=max(.0048,pixelWidth*.72);
-      float visible=step(0.,tAxis)*smoothstep(-.008,.012,solidT-tAxis);
-      float segment=smoothstep(-.018,.018,axisPoint.y-tipY)*visible;
-      float core=exp(-radius*radius/(width*width));
-      float bloom=exp(-radius*53.)*.64+exp(-radius*11.)*.12;
-      color+=segment*(champagne*bloom+ivoryColor*core*1.35);
-      float nose=length(vec2(radius,axisPoint.y-tipY));
-      color+=mix(champagne,ivoryColor,.42)*exp(-nose*39.)*visible;
-      if(isFloor>.5)color+=champagne*exp(-length(p.xz*vec2(1.,.73))*16.)*landed*.95;
-      float grain=hash(floor(uv*res));
-      color*=1.-.33*min(1.,dot(uv-.5,uv-.5)*2.);
-      return color+(grain-.5)*.021;
+    const float radius=1.46, entrance=-2.45, exitZ=-17.9, spacing=2.58;
+    // Once the projected cell is smaller than two pixels, blend into its mean
+    // coverage. This suppresses moire without requiring shader derivatives.
+    float lattice(vec2 cells,float footprint){
+      float aa=clamp(footprint*.55,.035,.25);
+      return mix(led(cells,.155,aa),.075,smoothstep(.22,.80,footprint));
     }
-    float roundedSquare(vec2 p,float r){vec2 d=abs(p)-(1.-r);return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
-    vec3 tunnel(vec2 uv){
-      vec2 q=(uv-.5)*vec2(res.x/res.y,1.)*2.;
-      float z=travel*15.;float d=max(abs(q.x),abs(q.y));
-      float side=step(abs(q.y),abs(q.x));
-      vec2 coord=vec2(mix(q.x,q.y,side)/max(.02,d),1.7/max(.028,d)+z);
-      float farFade=smoothstep(.015,.36,d);
-      float dots=led(coord*vec2(23.,13.),.18,.075)*farFade;
-      float seam=exp(-abs(abs(q.x)-abs(q.y))*66.);
-      float rib=pow(1.-abs(fract(coord.y*.53)-.5)*2.,17.);
-      vec3 base=ink*.39+jade*(.025+seam*.14+rib*.096)*farFade+dots*mix(jade,champagne,.27)*(.26+.18*rib);
-      base+=champagne*exp(-d*6.)*.07;
-      float onset=smoothstep(.64,.8,travel);
-      float size=.12/max(.040,1.-smoothstep(.75,.942,travel));
-      float front=roundedSquare(q/size,.095)*size;
-      float rear=roundedSquare(q/(size*.79),.095)*size*.79;
-      float frame=step(front,0.)*step(0.,rear);
-      base+=onset*(champagne*(exp(-abs(front)*160.)+exp(-abs(front)*17.)*.35+frame*.26)+jade*exp(-abs(rear)*133.)*.6);
-      base+=onset*champagne*exp(-abs(abs(q.x)-size)*20.)*smoothstep(.0,.8,-q.y)*.14;
-      float chamber=smoothstep(.90,.947,travel);
-      if(chamber>0.){
-        float wallDepth=min(3.,1./max(.001,d));vec2 hit=q*wallDepth;
-        float back=step(d,.3333);
-        float floorPlane=(1.-back)*(1.-side)*step(q.y,0.);
-        float pulse=smoothstep(.921,1.,travel);
-        float planeDelay=(1.-back)*.18+floorPlane*.19;
-        float spread=1.-smoothstep(pulse*3.4,pulse*3.4+.4,length(hit));
-        float illumination=spread*smoothstep(planeDelay,.74+planeDelay,pulse);
-        vec2 faceUV=mix(vec2(mix(hit.x,hit.y,side),wallDepth),hit,back);
-        vec3 chamberColor=ink*.6+jade*led(faceUV*26.,.17,.075)*.22;
-        chamberColor+=champagne*exp(-length(q)*mix(220.,4.,pulse))*1.6;
-        chamberColor=mix(chamberColor,ivoryColor,illumination);
-        base=mix(base,chamberColor,chamber);
+    float squareEdge(vec2 p,float extent,float corner){
+      vec2 d=abs(p)-(extent-corner);
+      return length(max(d,0.))+min(max(d.x,d.y),0.)-corner;
+    }
+    float neon(float lane){
+      return mix(.075,1.,smoothstep(.355+lane*.066,.445+lane*.066,travel));
+    }
+    vec3 corridor(vec3 ro,vec3 rd){
+      if(ro.z<=exitZ)return ivoryColor;
+      vec2 direction=max(abs(rd.xy),vec2(.00001));
+      vec2 sideT=vec2(radius)/direction;
+      float wallT=min(sideT.x,sideT.y);
+      float endT=(exitZ-ro.z)/rd.z;
+      float exitLight=smoothstep(.47,.95,travel);
+      vec3 sky=mix(champagne*.27,ivoryColor,.14+.86*exitLight);
+      if(endT<=wallT){
+        vec2 face=(ro+endT*rd).xy;
+        float border=squareEdge(face,radius*.80,.065);
+        vec3 surround=mix(ink*1.35,champagne*.69,exitLight);
+        vec3 color=mix(sky,surround,smoothstep(-.012,.025,border));
+        color+=champagne*exp(-abs(border)*44.)*(.14+.15*exitLight);
+        return mix(color,ivoryColor,smoothstep(.90,.984,travel)*.78);
       }
-      float burst=smoothstep(.965,1.,travel);
-      float walls=mix(.32,mix(.66,.88,side),farFade);
-      base=mix(base,ivoryColor,smoothstep(.0,1.,burst*(1.9-walls)+burst*burst*.8));
-      base+=champagne*exp(-length(q)*mix(80.,1.,burst))*.8*smoothstep(.9,.97,travel)*(1.-burst);
-      return base;
+      vec3 hit=ro+rd*wallT;
+      bool side=sideT.x<sideT.y;
+      bool floorFace=!side&&rd.y<0.;
+      float across=side?hit.y:hit.x;
+      float axial=entrance-hit.z;
+      float lane=clamp(floor(axial/spacing+.5),0.,6.);
+      float stripe=abs(axial-lane*spacing);
+      float lit=neon(lane);
+      vec3 tint=mix(champagne,jade,.25+.47*mod(lane,2.));
+      vec3 material=side?mix(ink,jade,hit.x<0.?.17:.09):floorFace?mix(ink,champagne,.12):mix(ink,jade,.055);
+      float incidence=max(.025,side?direction.x:direction.y);
+      float pixel=2.*wallT/(focal*res.y*incidence);
+      vec2 grid=vec2(across,hit.z)*12.;
+      float dots=lattice(grid,pixel*12.);
+      float corner=exp(-abs(radius-abs(across))*16.);
+      vec3 color=material*(side?.79:floorFace?.86:.64)+jade*dots*(side?.27:floorFace?.19:.14);
+      color+=jade*(corner*.13+.11*exp(-axial*.5)*(.5+.5*across/radius));
+      float band=1.-smoothstep(.07,.17,stripe);
+      float filament=exp(-stripe/max(.021,pixel*.64));
+      color+=tint*(band*.075+lit*(filament*.53+exp(-stripe*2.7)*.15));
+      float daylight=exp(-max(0.,hit.z-exitZ)*.55)*(.15+.65*exitLight);
+      color=mix(color,sky,daylight*(floorFace?.94:.72));
+      return mix(color,ivoryColor,smoothstep(.875,.986,travel)*.84);
+    }
+    vec3 outside(vec2 uv,vec3 ro,vec3 rd,float frontT,float gateWidth,bool through){
+      float groundT=rd.y<-.00001?-radius/rd.y:9999.;
+      bool floorFace=groundT<frontT;
+      float solidT=min(frontT,groundT);
+      vec3 hit=ro+rd*solidT;
+      vec2 plane=floorFace?hit.xz:hit.xy;
+      float incidence=floorFace?abs(rd.y):abs(rd.z);
+      float dots=lattice(plane*13.,26.*solidT/(focal*res.y*max(.03,incidence)));
+      float shade=exp(-hit.x*hit.x*.10-abs(hit.y)*.18);
+      float glow=cursorGlow(uv,float(floorFace));
+      vec3 color=ink*.53+mix(jade,champagne,.32)*(.014+.077*shade);
+      color+=(mix(jade,champagne,shade*.48)*(.10+shade*.34)+glow*champagne)*dots;
+      float logoOpacity=1.-smoothstep(.13,.225,travel);
+      float landed=1.-smoothstep(-radius,-1.23,tipY);
+      if(floorFace){
+        float pool=exp(-hit.x*hit.x*1.25-(hit.z-.2)*(hit.z-.2)*.75);
+        color=ink*.45+champagne*(.012+pool*.10)+champagne*dots*(.095+pool*.36+glow*.8);
+        if(logoOpacity>.001 && abs(hit.x)<4. && hit.z<3.){
+          vec3 reflected=vec3(rd.x,-rd.y,rd.z);
+          Hit r=traceLogo(hit+.002*reflected,reflected);
+          if(r.t<40.)color+=surface(r,(hit+reflected*r.t).y)*logoOpacity*(.095+.11*exp(-abs(hit.z)))*mix(1.,.34,mobile);
+        }
+        color+=champagne*exp(-abs(hit.x)*12.-abs(hit.z)*.76)*.34*landed*logoOpacity;
+        float sill=abs(hit.z-entrance);
+        color+=mix(jade,champagne,.5)*exp(-sill*9.)*exp(-max(0.,abs(hit.x)-gateWidth)*8.)*(.09+.25*neon(0.));
+      }else{
+        vec2 edge=abs(hit.xy)-vec2(gateWidth,radius);
+        float rim=length(max(edge,0.))+min(max(edge.x,edge.y),0.);
+        float reveal=smoothstep(.015,.16,travel);
+        color+=reveal*(jade*.11*exp(-abs(rim-.19)*18.)+champagne*exp(-abs(rim-.05)*27.)*(.20+.39*neon(0.)));
+      }
+      if(through && !floorFace && travel>.025){
+        color=mix(color,corridor(ro,rd),smoothstep(.025,.14,travel));
+      }
+      if(logoOpacity>.001){
+        Hit h=traceLogo(ro,rd);
+        if(h.t<solidT){solidT=h.t;color=mix(color,surface(h,(ro+rd*h.t).y),logoOpacity);}
+        float tAxis=-dot(ro.xz,rd.xz)/max(.00001,dot(rd.xz,rd.xz));
+        vec3 axisPoint=ro+rd*tAxis;
+        float dist=length(axisPoint.xz);
+        float width=max(.0048,1.44*ro.z/(focal*res.y));
+        float visible=step(0.,tAxis)*smoothstep(-.008,.012,solidT-tAxis)*logoOpacity;
+        visible*=1.-mobile*smoothstep(.83,.96,uv.y);
+        float segment=smoothstep(-.018,.018,axisPoint.y-tipY)*visible;
+        color+=segment*(champagne*(exp(-dist*53.)*.64+exp(-dist*11.)*.12)+ivoryColor*exp(-dist*dist/(width*width))*1.35);
+        color+=ivoryColor*.84*exp(-length(vec2(dist,axisPoint.y-tipY))*39.)*visible;
+        if(floorFace)color+=champagne*exp(-length(hit.xz*vec2(1.,.73))*16.)*landed*.95*logoOpacity;
+      }
+      return color;
     }
     void main(){
       vec2 uv=gl_FragCoord.xy/res;
-      float mixScene=smoothstep(.16,.27,travel);
+      vec2 q=(uv-center)*vec2(res.x/res.y,1.)*2.;
+      vec3 ro=vec3(0.,0.,cameraZ),rd=normalize(vec3(q,-focal));
+      float frontT=(entrance-ro.z)/rd.z;
+      vec2 gate=(ro+frontT*rd).xy;
+      float gateWidth=mix(.055,radius,smoothstep(.025,.20,travel));
+      bool through=abs(gate.x)<gateWidth && abs(gate.y)<radius;
       vec3 c;
-      if(mixScene<=0.)c=room(uv);else if(mixScene>=1.)c=tunnel(uv);else c=mix(room(uv),tunnel(uv),mixScene);
+      if(ro.z<=entrance)c=corridor(ro,rd);
+      else c=outside(uv,ro,rd,frontT,gateWidth,through);
+      c=mix(c,ivoryColor,smoothstep(.96,.995,travel));
       gl_FragColor=vec4(clamp(c,0.,1.),1.);
     }`;
   const vertex='attribute vec2 pos; void main(){gl_Position=vec4(pos,0.,1.);}';
@@ -250,14 +265,37 @@
     if(closing)box.classList.add('closing');
   }
   // Use captured frames only while they match the current editable identity.
-  function staticFrame(root,closing){
+  function staticFrame(root,closing,progress=0){
     const signature=JSON.stringify([logo.contours,Object.values(palette)]);
     let hash=0;for(let i=0;i<signature.length;i++)hash=(Math.imul(hash,31)+signature.charCodeAt(i))|0;
-    if((hash>>>0)!==2598690705||root.querySelector('picture'))return;
-    const picture=document.createElement('picture'),source=document.createElement('source'),img=document.createElement('img');
-    source.media='(max-width:680px)';source.srcset='assets/scene-'+(closing?'end-phone':'phone')+'.jpg';
-    img.alt='';img.src='assets/scene-'+(closing?'end':'desktop')+'.jpg';
-    picture.append(source,img);root.querySelector('.fallback').append(picture);
+    if((hash>>>0)!==2598690705)return;
+    const frame=closing?'end':progress>=.965?'paper':progress>=.865?'exit':progress>=.635?'gallery':progress>=.493?'portal':progress>=.135?'concept':'hero';
+    const box=root.querySelector('.fallback');
+    if(box.dataset.frame===frame)return;
+    box.dataset.frame=frame;
+    if(frame==='paper')return;
+    let picture=box.querySelector('picture');
+    if(!picture){
+      picture=document.createElement('picture');
+      const source=document.createElement('source'),img=document.createElement('img');
+      source.media='(max-width:680px)';img.alt='';
+      picture.append(source,img);box.append(picture);
+    }
+    const prefix='assets/scene-';
+    picture.firstElementChild.srcset=prefix+(frame==='hero'?'phone':frame+'-phone')+'.jpg';
+    picture.lastElementChild.src=prefix+(frame==='hero'?'desktop':frame)+'.jpg';
+  }
+  const cameraPath = [
+    [0,4.65,0], [.085,4.65,0], [.21,2.70,-4], [.31,2.43,-2],
+    [.375,2.08,-11], [.493,-2.45,-32], [.84,-13.1,-28],
+    [.963,-17.9,-28], [1,-18.48,0]
+  ];
+  function cameraPosition(p) {
+    const i=cameraPath.findIndex(knot=>knot[0]>=p);
+    if(i<=0)return i===0?cameraPath[0][1]:cameraPath.at(-1)[1];
+    const [a,z0,v0]=cameraPath[i-1],[b,z1,v1]=cameraPath[i];
+    const span=b-a,t=(p-a)/span,blend=t*t*(3-2*t);
+    return z0+(z1-z0)*blend+span*t*(1-t)*((1-t)*v0-t*v1);
   }
   function createScene(openingRoot,closingRoot){
     poster(openingRoot,false);poster(closingRoot,true);
@@ -271,7 +309,7 @@
         p=program(gl);triangle=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,triangle);
         gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
         pos=gl.getAttribLocation(p,'pos');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-        loc=Object.fromEntries(['res','center','travel','assembled','tipY','split','modelScale','touch[0]'].map(k=>[k,gl.getUniformLocation(p,k)]));
+        loc=Object.fromEntries(['res','center','travel','assembled','tipY','split','focal','cameraZ','mobile','touch[0]'].map(k=>[k,gl.getUniformLocation(p,k)]));
         particles=assemblyPoints(gl);live=true;
       }catch(err){console.warn('Northline 3D',err.message)}
     };
@@ -289,33 +327,40 @@
       }
       const {progress,seconds,fixed,pointers}=state;
       const phone=root.clientWidth<=680, height=root.clientHeight;
-      const cX=closing?.5:phone?.56:.717;
-      const cY=closing?.635:phone?.72:.52;
-      const scale=closing?.74:phone?Math.min(.70,root.clientWidth/height*1.27):Math.min(1.22,root.clientWidth/height*.74);
-      const zoom=ease(0,.23,progress);
-      const x=cX+(.5-cX)*zoom,y=cY+(.5-cY)*zoom;
+      const aspect=root.clientWidth/height;
+      const cX=closing?.5:phone?.46:.717;
+      const cY=closing?.65:phone?.735:.52;
+      const scale=phone?Math.min(closing?.65:.68,aspect*1.10):closing?.74:Math.min(1.22,aspect*.74);
+      const aim=ease(.025,.23,progress);
+      const x=cX+((phone?.50:.59)-cX)*aim+((phone?0:-.09)*ease(.31,.49,progress));
+      const y=cY+((phone?.645:.53)-cY)*aim+((phone?-.145:-.03)*ease(.33,.51,progress));
+      const focal=1.72*scale+(Math.min(1.68,aspect*2.35)-1.72*scale)*aim;
       if(!live){
         root.style.setProperty('--poster-x',(x*100)+'%');root.style.setProperty('--poster-y',((1-y)*100)+'%');
-        staticFrame(root,closing);return;
+        staticFrame(root,closing,progress);return;
       }
-      const ratio=Math.min(devicePixelRatio||1,1.35,Math.sqrt(1500000/(root.clientWidth*height)));
+      const ratio=Math.min(devicePixelRatio||1,(phone?1.18:1.35),Math.sqrt(1350000/(root.clientWidth*height)));
       const w=Math.round(root.clientWidth*ratio),h=Math.round(height*ratio);
       if(w!==previousW||h!==previousH){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);previousW=w;previousH=h}
       gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,triangle);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
       gl.uniform2f(loc.res,w,h);gl.uniform2f(loc.center,x,y);
-      gl.uniform1f(loc.travel,progress);gl.uniform1f(loc.modelScale,scale);
+      gl.uniform1f(loc.travel,progress);gl.uniform1f(loc.focal,focal);
+      gl.uniform1f(loc.cameraZ,cameraPosition(progress));gl.uniform1f(loc.mobile,phone?1:0);
       const settled=fixed||closing;
       const assembly=settled?1:.30+.70*ease(0,1.30,seconds);
-      const descent=settled?1:ease(1.32,3.38,seconds);
-      const tipY=5.2-6.66*descent;
-      const split=.119*(1.-ease(-.40,.56,tipY))+.26*ease(.026,.2,progress);
+      const beamStart=1.22;
+      const descent=settled?1:ease(beamStart,beamStart+1.44,seconds);
+      const ceiling=(1-cY)*2*4.65/(1.72*scale)+.035;
+      const tipY=ceiling-(ceiling+1.46)*descent;
+      const opening=settled?1:ease(beamStart+.07,beamStart+.83,seconds);
+      const split=.119*opening+2.55*ease(.045,.215,progress);
       gl.uniform1f(loc.assembled,assembly);gl.uniform1f(loc.tipY,tipY);gl.uniform1f(loc.split,split);
       trail.fill(0);if(!fixed)pointers.forEach((v,i)=>{trail[i*3]=v.x;trail[i*3+1]=1-v.y;trail[i*3+2]=Math.max(0,1-v.age/1.1)*.52});
       gl.uniform3fv(loc['touch[0]'],trail);gl.drawArrays(gl.TRIANGLES,0,3);
       if(!fixed&&!closing&&assembly<1&&progress<.02)particles(x,y,w,h,assembly,scale);
       root.classList.add('live');
     }
-    draw.introDuration=3.38;
+    draw.introDuration=2.66;
     Object.defineProperty(draw,'available',{get:()=>live});return draw;
   }
   window.createNorthlineScene=createScene;

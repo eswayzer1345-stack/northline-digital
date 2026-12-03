@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#111B24">
   <meta name="description" content="Northline Design — сайты и 3D-визуализации. Цифровой лукбук Forma Privée, кофейный салон Maison Moka и интерьер бутика.">
   <title>Northline Design — сайты и 3D-визуализация</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="studio.js"></script><script defer src="identity.js"></script><script defer src="vendor/scrollcraft.js"></script><script defer src="scene.js"></script><script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=gallery2">
+  <script defer src="studio.js"></script><script defer src="identity.js"></script><script defer src="vendor/scrollcraft.js"></script><script defer src="scene.js?v=gallery2"></script><script defer src="app.js?v=gallery2"></script>
 </head>
 <body>
   <a class="skip" href="#portfolio">К портфолио</a>
@@ -17,9 +17,9 @@
     <a class="contact-btn" data-contact target="_blank" rel="noopener">Обсудить проект <span class="dot-icon" aria-hidden="true"></span></a>
   </header>
   <main>
-    <section class="journey" data-sc-act="pin" data-sc-span="4.8" id="start" aria-label="Световая сцена и концепция студии">
+    <section class="journey" id="start" aria-label="Световая сцена и концепция студии">
       <div class="scene-stop" id="concept"></div><div class="scene-stop" id="portal"></div>
-      <div class="stage" data-sc-stage>
+      <div class="stage">
         <div class="visual" id="opening-art" aria-hidden="true"></div>
         <div class="intro">
           <div class="eyebrow"><span class="dash"></span>Независимая дизайн-студия</div>
@@ -28,10 +28,10 @@
           <a class="work-btn" href="#portfolio"><span class="grid-icon" aria-hidden="true"></span>Смотреть работы</a>
         </div>
         <div class="phrase-wrap" id="phrases"></div>
-        <div class="stage-foot">
-          <a class="scroll-hint" href="#concept"><span class="mouse" aria-hidden="true"></span>Листайте вниз</a>
+        <div class="stage-foot" role="group" aria-label="Управление сценами">
+          <a class="scroll-hint" href="#concept"><span class="mouse" aria-hidden="true"></span><span>Листайте вниз</span></a>
           <div class="stage-tools">
-            <div class="scene-index"><b>01</b><span>/</span>04</div>
+            <div class="scene-index"><b>01</b><span>/</span><span>04</span></div>
             <div class="scene-bars" aria-label="Перейти к сцене"><a href="#start" aria-label="Вход"></a><a href="#concept" aria-label="Концепция"></a><a href="#portal" aria-label="Световой портал"></a><a href="#portfolio" aria-label="Работы"></a></div>
             <button type="button" class="motion" aria-label="Приостановить анимацию" title="Приостановить анимацию"><i></i><i></i></button>
           </div>
