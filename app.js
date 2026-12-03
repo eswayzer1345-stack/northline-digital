@@ -32,7 +32,7 @@
     const meta=el('span','project-meta'),label=el('span');label.append(el('strong','',p.name),el('small','',p.caption));meta.append(label,el('span','project-type',p.category));
     card.append(art,meta);card.onclick=()=>showCase(p,card);$(i===0?'#featured':'#other-projects').append(card);
   });
-  const phraseNodes=phrases.map(t=>{const n=el('p','',t);$('#phrases').append(n);return n});
+  const phraseWrap=$('#phrases'),caption=phraseWrap.firstElementChild;
   const track=$('.journey'),stage=$('.stage'),intro=$('.intro'),end=$('#final'),dock=$('.dock'),toggle=$('.menu-toggle'),menu=$('.mobile-links');
   function closeMenu(){menu.hidden=true;toggle.setAttribute('aria-expanded','false')}
   toggle.onclick=()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))};
@@ -90,32 +90,38 @@
   let lastStage=-1,lastSection='',firstVisible=true,endVisible=false;
   let progress=0,targetProgress=0,lastTextProgress=-1,lastPose=-1;
   let redraw=true,lastView=null,pausedChapter=0,pausedPose=0;
-  function paintText(){
-    if(progress===lastTextProgress)return;
-    lastTextProgress=progress;
-    const remaining=1-smooth(.012,.128,progress);
+  let activeCue=-1;
+  function paintText(position){
+    if(position===lastTextProgress)return;
+    lastTextProgress=position;
+    const remaining=1-smooth(.012,.128,position);
+    intro.hidden=remaining===0;
     intro.style.opacity=remaining;
-    intro.style.translate=calm||paused?'none':(-progress*90)+'px 0';
+    intro.style.translate=calm||paused?'none':(-position*90)+'px 0';
     intro.inert=remaining<.08;
-    phraseNodes.forEach((n,i)=>{
-      const [start,inFull,leave,end]=cueWindows[i];
-      const opacity=calm||paused?
-        Number(progress>=start&&progress<=end):
-        smooth(start,inFull,progress)*(1-smooth(leave,end,progress));
-      n.style.opacity=opacity;
-      n.style.transform=calm||paused?'none':'translateY('+((1-opacity)*7)+'px)';
-      n.setAttribute('aria-hidden',String(opacity<.12));
-    });
-    const chapter=chapterAt(progress);
+
+    const cue=cueWindows.findIndex(([start,,,end])=>position>start&&position<end);
+    if(cue!==activeCue){
+      caption.textContent=cue<0?'':phrases[cue];
+      phraseWrap.hidden=cue<0;
+      activeCue=cue;
+    }
+    if(cue>=0){
+      const [start,inFull,leave,end]=cueWindows[cue];
+      const opacity=calm||paused?1:smooth(start,inFull,position)*(1-smooth(leave,end,position));
+      caption.style.opacity=opacity;
+      caption.style.transform=calm||paused?'none':'translateY('+((1-opacity)*7)+'px)';
+    }
+    const chapter=chapterAt(position);
     if(chapter!==lastStage){
       index.textContent='0'+(chapter+1);
       bars.forEach((a,i)=>{if(chapter===i)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')});
       lastStage=chapter;
     }
     scrollLink.href=chapter<1?'#concept':chapter===1?'#portal':'#portfolio';
-    stage.classList.toggle('light-exit',progress>.88);
+    stage.classList.toggle('light-exit',position>.88);
     stage.style.setProperty('--reading-shade',String(remaining));
-    stage.style.setProperty('--paper-blend',String(smooth(.955,.995,progress)));
+    stage.style.setProperty('--paper-blend',String(smooth(.955,.995,position)));
   }
   function layout(force=false){
     const trackRect=track.getBoundingClientRect(),endRect=end.getBoundingClientRect();
@@ -136,7 +142,8 @@
     if(section!==lastSection){headerLinks.forEach(a=>{if(a.hash===section)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});lastSection=section}
     waves.forEach(w=>paintWave(w,force));
     if(force){redraw=true;lastTextProgress=-1}
-    if(calm||paused||!firstVisible)paintText();
+    // Text follows the scroll position even while the camera is easing back.
+    paintText(targetProgress);
     if(firstVisible||endVisible)queue();
   }
   let frame=0,layoutFrame=0,elapsed=0,previous=null;
@@ -207,7 +214,6 @@
       tap.age=Math.max(0,(now-tap.time)/1000);
       if(tap.age>=1.05||tap.scene!==(isClosing?end:stage))tap=null;
     }
-    paintText();
     const chapter=chapterAt(progress);
     if(paused && chapter!==pausedChapter){pausedChapter=chapter;pausedPose=stillAt(progress)}
     const pose=isClosing?0:calm?stillAt(progress):paused?pausedPose:progress;

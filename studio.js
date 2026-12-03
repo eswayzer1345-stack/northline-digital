@@ -10,7 +10,7 @@ globalThis.NORTHLINE = {
       [[52,34],[75,58],[75,17],[94,17],[94,83],[75,83],[52,59]]
     ]
   },
-  contact: { channel: 'WhatsApp', url: 'https://wa.me/79069437839', email: 'eswayzer1345@gmail.com' },
+  contact: { channel: 'WhatsApp', url: 'https://wa.me/79069437839', email: 'eswayzer1345@gmail.com', telegram: 'northline_design' },
   phrases: [
     'Создаём сайты и пространства в 3D.',
     'От эскиза к свету и фактуре.',
