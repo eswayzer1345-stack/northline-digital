@@ -194,3 +194,14 @@ html.still-scenes .stage-foot:has(.motion[hidden]){grid-template-columns:minmax(
 .visual:not(.live) canvas{visibility:hidden}
 .fallback[data-frame="paper"]{background:var(--ivory)}
 .fallback[data-frame="paper"]>*{visibility:hidden}
+
+.light-exit .phrase-wrap p{color:var(--ink);text-shadow:none}
+.feature .lookbook-pair{display:grid;grid-template-columns:1fr 1fr;background:#ebe6dc}
+.feature .lookbook-pair img{width:100%;height:100%;min-width:0;margin:0;object-fit:cover;object-position:center 25%}
+.feature .lookbook-pair img:first-child{object-fit:contain}
+.end-scene{display:grid;align-content:end;min-height:max(42rem,100svh);padding-bottom:max(6.5rem,15svh)}
+.end-copy{position:relative;inset:auto;padding:2rem var(--gutter) 0;background:linear-gradient(transparent,rgba(13,19,23,.94) 27%)}
+.end-copy>p{margin:1rem auto;max-width:40ch;line-height:1.45}
+.end-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 22px}
+.end-links a:not(.contact-btn){text-decoration:underline;text-underline-offset:4px}
+@media(max-width:680px){.end-scene{min-height:max(43rem,100svh)}.end-copy{padding-top:2.5rem}.end-links .contact-btn{flex-basis:100%;max-width:19rem}.feature .lookbook-pair{aspect-ratio:1.3}}

@@ -11,11 +11,7 @@ globalThis.NORTHLINE = {
     ]
   },
   contact: { channel: 'WhatsApp', url: 'https://wa.me/79069437839', email: 'eswayzer1345@gmail.com', telegram: 'northline_design' },
-  phrases: [
-    'Создаём сайты и пространства в 3D.',
-    'От эскиза к свету и фактуре.',
-    'Ваш продукт можно рассмотреть в деталях.'
-  ],
+  phrases: ['Forma Privée — лукбук на 12 силуэтов.'],
   projects: [
     {
       slug: 'forma-privee', name: 'Forma Privée', category: 'Цифровой лукбук',

@@ -24,7 +24,7 @@
   document.querySelectorAll('[data-telegram]').forEach(node => {
     const handle = window.NORTHLINE.contact.telegram;
     node.href = 'https://t.me/' + handle;
-    node.textContent = 'Telegram · @' + handle;
+    node.title = '@' + handle;
   });
   const icon = document.createElement('link');
   icon.rel = 'icon'; icon.href = 'data:image/svg+xml,' + encodeURIComponent(assets.original);
