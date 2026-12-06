@@ -66,7 +66,7 @@ h1 span,h2 span{color:var(--champagne)}
 .project-type{display:block;font-size:.79rem;line-height:1.45;padding:5px 12px;border:1px solid currentColor;border-radius:100px}
 .wave{height:clamp(92px,12vw,185px);background:var(--ivory);overflow:hidden;position:relative}
 .wave canvas{width:100%;height:100%;display:block}
-.other-work{background:var(--ink);padding:4vw 0 clamp(36px,5vw,80px)}
+.other-work{background:var(--ink);padding:4vw 0}
 .project-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,90px)}
 .project-grid .project-figure{aspect-ratio:1.5}.project-grid .project-meta small{color:#beb9b2}.project-grid .project-type{color:#c7baae}
 .contact-section{padding:clamp(70px,9vw,170px) 0}.contact-section .section-inner{display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
@@ -205,5 +205,3 @@ html.still-scenes .stage-foot:has(.motion[hidden]){grid-template-columns:minmax(
 .end-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 22px}
 .end-links a:not(.contact-btn){text-decoration:underline;text-underline-offset:4px}
 @media(max-width:680px){.end-scene{min-height:max(43rem,100svh)}.end-copy{padding-top:2.5rem}.end-links .contact-btn{flex-basis:100%;max-width:19rem}.feature .lookbook-pair{aspect-ratio:1.3}}
-
-#closing-art::after{content:"";position:absolute;inset:0 0 auto;height:clamp(72px,16svh,148px);z-index:2;pointer-events:none;background:linear-gradient(to bottom,var(--ink),transparent)}
