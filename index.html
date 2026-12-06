@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#111B24">
   <meta name="description" content="Northline Design — сайты и 3D-визуализации. Цифровой лукбук Forma Privée, кофейный салон Maison Moka и интерьер бутика.">
   <title>Northline Design — сайты и 3D-визуализация</title>
-  <link rel="stylesheet" href="style.css?v=folio3">
-  <script defer src="studio.js?v=folio3"></script><script defer src="identity.js?v=folio3"></script><script defer src="vendor/scrollcraft.js"></script><script defer src="scene.js?v=pixel-seam"></script><script defer src="app.js?v=folio3"></script>
+  <link rel="stylesheet" href="style.css?v=pixel-seam">
+  <script defer src="studio.js?v=telegram"></script><script defer src="identity.js?v=telegram"></script><script defer src="vendor/scrollcraft.js"></script><script defer src="scene.js?v=pixel-seam"></script><script defer src="app.js?v=scene-captions"></script>
 </head>
 <body>
   <a class="skip" href="#portfolio">К портфолио</a>
@@ -24,7 +24,7 @@
         <div class="intro">
           <div class="eyebrow"><span class="dash"></span>Независимая дизайн-студия</div>
           <h1>Northline<br>Design<span>.</span></h1>
-          <p>Создаём сайты и 3D-визуализации.</p>
+          <p>Создаём сайты и 3D-визуализации.<br class="desktop-break"> От первого эскиза до последней детали.</p>
           <a class="work-btn" href="#portfolio"><span class="grid-icon" aria-hidden="true"></span>Смотреть работы</a>
         </div>
         <div class="phrase-wrap" id="phrases" hidden><p></p></div>
@@ -40,6 +40,7 @@
     </section>
     <section id="portfolio" class="work-section paper" data-sc-act="flow">
       <div class="section-inner">
+        <div class="eyebrow"><span class="dash"></span>Портфолио студии</div>
         <div class="work-head"><h2>Избранные работы<span>.</span></h2><p>Сайты и пространства в трёх<br>демонстрационных проектах.</p></div>
         <div id="featured"></div>
       </div>
@@ -47,18 +48,14 @@
     <div class="wave" data-wave="dark" aria-hidden="true"><canvas></canvas></div>
     <section class="other-work" aria-label="Другие работы"><div id="other-projects" class="section-inner project-grid"></div></section>
     <div class="wave reverse" data-wave="light" aria-hidden="true"><canvas></canvas></div>
-    <footer id="contacts" class="end-scene"><span id="final" aria-hidden="true"></span>
+    <section id="contacts" class="contact-section paper"><div class="section-inner">
+      <div class="eyebrow"><span class="dash"></span>Контакты</div>
+      <h2>Что у вас<br>в планах<span>?</span></h2>
+      <div class="contact-info"><p>Расскажите о вашем проекте.<br>Обсудим идею, материалы и формат.</p><a data-email></a><a data-telegram target="_blank" rel="noopener"></a><a class="contact-btn" data-contact target="_blank" rel="noopener">Обсудить проект <span class="dot-icon" aria-hidden="true"></span></a></div>
+    </div></section>
+    <footer id="final" class="end-scene">
       <div id="closing-art" class="visual" aria-hidden="true"></div>
-      <section class="end-copy" aria-labelledby="contact-title">
-        <h2 id="contact-title">Что хотите показать<span>?</span></h2>
-        <p>Пришлите ссылку на сайт, эскиз коллекции или план помещения.</p>
-        <div class="end-links">
-          <a class="contact-btn" data-telegram target="_blank" rel="noopener">Написать в Telegram</a>
-          <a data-contact target="_blank" rel="noopener">WhatsApp</a>
-          <a data-email></a>
-        </div>
-        <a class="identity-link" href="identity.html">Знак и палитра студии</a>
-      </section>
+      <div class="end-copy"><p class="eyebrow">Northline Design</p><h2>Придадим форму<br>вашей идее<span>.</span></h2><a class="identity-link" href="identity.html">Знак и палитра студии</a></div>
     </footer>
   </main>
   <div class="dock" inert>

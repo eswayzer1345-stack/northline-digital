@@ -27,14 +27,13 @@
   dialog.addEventListener('close',()=>opener?.focus({preventScroll:true}));
   projects.forEach((p,i)=>{
     const card=el('button','project-button'+(i===0?' feature':''));card.type='button';card.id='work-'+p.slug;card.setAttribute('aria-haspopup','dialog');card.setAttribute('aria-label','Открыть кейс «'+p.name+'»');
-    const art=el('span','project-figure'),img=image(p.images[0]);
-    const plus=el('span','case-trigger','+');plus.setAttribute('aria-hidden','true');if(p.slug==='forma-privee'){art.classList.add('lookbook-pair');art.append(image(p.images[1]))}
-    art.append(img,plus);
+    const art=el('span','project-figure'),img=image(p.images[0]);if(i===0)img.dataset.scParallax='-.15';
+    const plus=el('span','case-trigger','+');plus.setAttribute('aria-hidden','true');art.append(img,plus);
     const meta=el('span','project-meta'),label=el('span');label.append(el('strong','',p.name),el('small','',p.caption));meta.append(label,el('span','project-type',p.category));
     card.append(art,meta);card.onclick=()=>showCase(p,card);$(i===0?'#featured':'#other-projects').append(card);
   });
   const phraseWrap=$('#phrases'),caption=phraseWrap.firstElementChild;
-  const track=$('.journey'),stage=$('.stage'),intro=$('.intro'),end=$('.end-scene'),dock=$('.dock'),toggle=$('.menu-toggle'),menu=$('.mobile-links');
+  const track=$('.journey'),stage=$('.stage'),intro=$('.intro'),end=$('#final'),dock=$('.dock'),toggle=$('.menu-toggle'),menu=$('.mobile-links');
   function closeMenu(){menu.hidden=true;toggle.setAttribute('aria-expanded','false')}
   toggle.onclick=()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))};
   document.addEventListener('click',e=>{if(!dock.contains(e.target)||e.target.closest('.dock a'))closeMenu()});
@@ -78,7 +77,7 @@
   for(const [id,t] of Object.entries(markers)){
     $('#'+id).style.top='calc('+t*100+'% - '+t*100+'svh)';
   }
-  const cueWindows=[[.91,.945,.992,1]];
+  const cueWindows=[[.137,.178,.296,.345],[.505,.536,.591,.626],[.646,.680,.744,.785]];
   const chapterAt=p=>p>=.865?3:p>=markers.portal-.002?2:p>=.135?1:0;
   function stillAt(p){
     if(p>=.965)return 1;
