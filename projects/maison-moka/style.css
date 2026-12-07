@@ -10,3 +10,11 @@ header{background:#291b17}.hero{position:relative}.stage:before{content:"";posit
 
 .studio-return { display:block; padding: 1rem 1.25rem 1.5rem; border-top: 1px solid currentColor; text-align:center; font: .9rem/1.5 system-ui,sans-serif }
 .studio-return a { display:inline-block; padding:.55rem; color:inherit; text-decoration:underline; text-underline-offset:.25em }
+
+@media (prefers-reduced-motion:no-preference) {
+  :is(.filters button,.btn,.nav-book,form button) {
+    transition:background-color .18s,color .18s,box-shadow .2s,scale .15s ease-out;
+  }
+  :is(.filters button,.btn,.nav-book,form button):active { scale:.98 }
+  .collection:not([hidden]) { animation-duration:.19s }
+}

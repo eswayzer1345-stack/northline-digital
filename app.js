@@ -7,12 +7,61 @@
   h1.replaceChildren(document.createTextNode(words.shift()),document.createElement('br'),document.createTextNode(words.join(' ')),el('span','','.'));
   const dialog=$('#case');
   let opener;
+  function interiorView(project) {
+    const variants=project.finishes;
+    const figure=el('figure'),frame=el('div','variant-frame'),choices=el('div','variant-options');
+    const caption=el('figcaption','variant-caption');
+    caption.setAttribute('aria-live','polite');
+    let revision=0,selected=0,active=0;
+    function addSamples(parent,finish){
+      for(const color of finish.samples){
+        const chip=el('i','material-chip');
+        chip.style.background=color;
+        chip.setAttribute('aria-hidden','true');
+        parent.append(chip);
+      }
+    }
+    function describe(index){
+      const item=variants[index];
+      const title=el('strong','',(index+1)+' / '+variants.length+' · '+item.name);
+      caption.replaceChildren(title,document.createElement('br'));
+      addSamples(caption,item);
+      caption.append(document.createTextNode(' '+item.caption));
+    }
+    const first=image([variants[0].src,variants[0].name+' — вид от входа'],'case-hero');
+    first.loading='eager';frame.append(first);describe(0);
+    figure.append(frame,caption);
+    if(variants.length===1)return figure;
+    const cycle=el('button','','Следующий стиль →');cycle.type='button';
+    choices.append(cycle);frame.after(choices);
+    async function advance(step){
+      const version=++revision;
+      selected=(selected+step+variants.length)%variants.length;
+      const index=selected,item=variants[index];
+      if(index===active)return;
+      const next=image([item.src,item.name+' — вид от входа'],'case-hero');
+      next.loading='eager';
+      try{await next.decode()}catch{if(version===revision)selected=active;return}
+      if(version!==revision||!figure.isConnected)return;
+      frame.replaceChildren(frame.lastElementChild,next);
+      active=index;describe(index);
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        await next.animate([{opacity:0},{opacity:1}],350).finished;
+      if(frame.lastElementChild===next)frame.replaceChildren(next);
+    }
+    cycle.onclick=()=>advance(1);
+    cycle.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();advance(e.key==='ArrowLeft'?-1:1);
+    };
+    return figure;
+  }
   function showCase(project,button) {
     opener=button;
     const body=$('#case-body');
     const title=el('h2','',project.name);title.id='case-name';
     const hero=image(project.images[0],'case-hero');hero.loading='eager';
-    body.replaceChildren(el('p','eyebrow',project.category+' · Демо-проект'),title,hero);
+    body.replaceChildren(el('p','eyebrow',project.category+' · Демо-проект'),title,project.finishes?interiorView(project):hero);
     for(const [label,key] of [['Задача','task'],['Роль студии','role'],['Решение','solution'],['Результат','result']]){
       const group=el('section','case-text');
       group.append(el('h3','',label),el('p','',project[key]));body.append(group);
@@ -30,7 +79,19 @@
     const art=el('span','project-figure'),img=image(p.images[0]);if(i===0)img.dataset.scParallax='-.15';
     const plus=el('span','case-trigger','+');plus.setAttribute('aria-hidden','true');art.append(img,plus);
     const meta=el('span','project-meta'),label=el('span');label.append(el('strong','',p.name),el('small','',p.caption));meta.append(label,el('span','project-type',p.category));
-    card.append(art,meta);card.onclick=()=>showCase(p,card);$(i===0?'#featured':'#other-projects').append(card);
+    card.onclick=()=>showCase(p,card);
+    const container=$(i===0?'#featured':'#other-projects');
+    if(p.finishes){
+      const preview=interiorView(p);
+      const frame=preview.querySelector('.variant-frame');
+      frame.replaceWith(card);card.append(frame,meta);
+      // Keep the case opener separate from the style control.
+      preview.className='interior-preview';
+      preview.querySelector('.variant-options button').id='boutique-styles';
+      container.append(preview);
+    }else{
+      card.append(art,meta);container.append(card);
+    }
   });
   const phraseWrap=$('#phrases'),caption=phraseWrap.firstElementChild;
   const track=$('.journey'),stage=$('.stage'),intro=$('.intro'),end=$('#final'),dock=$('.dock'),toggle=$('.menu-toggle'),menu=$('.mobile-links');
