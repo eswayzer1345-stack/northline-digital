@@ -35,6 +35,7 @@
     uniform vec2 res, center;
     uniform float travel, assembled, tipY, split, focal, cameraZ, mobile;
     uniform vec3 touch[6], tap;
+    uniform int touchCount;
     uniform float seamTime;
     float contactLight;
     const vec3 champagne=${col('champagne')}, jade=${col('jade')}, ivoryColor=${col('ivory')}, ink=${col('ink')};
@@ -91,6 +92,7 @@
     float cursorGlow(vec2 uv, float onFloor){
       float glow=0.;
       for(int i=0;i<6;i++){
+        if(i>=touchCount)break;
         vec2 d=uv-touch[i].xy;d.x*=res.x/res.y;
         d.y*=mix(1.,1.75,onFloor);
         float age=clamp(1.-touch[i].z/.52,0.,1.);
@@ -377,7 +379,7 @@
         p=program(gl);triangle=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,triangle);
         gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
         pos=gl.getAttribLocation(p,'pos');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-        loc=Object.fromEntries(['res','center','travel','assembled','tipY','split','focal','cameraZ','mobile','seamTime','tap','touch[0]'].map(k=>[k,gl.getUniformLocation(p,k)]));
+        loc=Object.fromEntries(['res','center','travel','assembled','tipY','split','focal','cameraZ','mobile','seamTime','tap','touchCount','touch[0]'].map(k=>[k,gl.getUniformLocation(p,k)]));
         particles=assemblyPoints(gl);live=true;
       }catch(err){console.warn('Northline 3D',err.message)}
     };
@@ -425,8 +427,17 @@
       const opening=settled?1:ease(beamStart+.07,beamStart+.83,seconds);
       const split=.119*opening+2.55*ease(.045,.215,progress);
       gl.uniform1f(loc.assembled,assembly);gl.uniform1f(loc.tipY,tipY);gl.uniform1f(loc.split,split);
-      trail.fill(0);if(!fixed)pointers.forEach((v,i)=>{trail[i*3]=v.x;trail[i*3+1]=1-v.y;trail[i*3+2]=Math.max(0,1-v.age/1.1)*.52});
-      gl.uniform3fv(loc['touch[0]'],trail);gl.drawArrays(gl.TRIANGLES,0,3);
+      const touchCount=fixed?0:pointers.length;
+      gl.uniform1i(loc.touchCount,touchCount);
+      if(touchCount){
+        pointers.forEach((v,i)=>{
+          trail[i*3]=v.x;
+          trail[i*3+1]=1-v.y;
+          trail[i*3+2]=Math.max(0,1-v.age/1.1)*.52;
+        });
+        gl.uniform3fv(loc['touch[0]'],trail);
+      }
+      gl.drawArrays(gl.TRIANGLES,0,3);
       if(!fixed&&!closing&&assembly<1&&progress<.02)particles(x,y,w,h,assembly,scale);
       root.classList.add('live');
     }
