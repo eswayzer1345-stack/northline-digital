@@ -208,7 +208,7 @@
     if(firstVisible||endVisible)queue();
   }
   let frame=0,layoutFrame=0,elapsed=0,previous=null;
-  let gesture=null,pressedNode=null,releaseTimer=0,tap=null,seamTime=0,lastSeamDraw=-Infinity;
+  let gesture=null,pressedNode=null,releaseTimer=0,tap=null,seamTime=0;
   function clearPress(){
     clearTimeout(releaseTimer);pressedNode?.classList.remove('pressed');pressedNode=null;
   }
@@ -269,7 +269,6 @@
     const isClosing=endVisible&&!firstVisible;
     const cycling=!calm&&!paused&&(isClosing||progress<.215);
     if(cycling)seamTime+=dt;
-    const ambientFrame=cycling&&now-lastSeamDraw>=1000/30-1;
     const hadTap=Boolean(tap);
     if(tap){
       tap.age=Math.max(0,(now-tap.time)/1000);
@@ -278,8 +277,7 @@
     const chapter=chapterAt(progress);
     if(paused && chapter!==pausedChapter){pausedChapter=chapter;pausedPose=stillAt(progress)}
     const pose=isClosing?0:calm?stillAt(progress):paused?pausedPose:progress;
-    if(ambientFrame||hadTap||redraw||lastView!==isClosing||lastPose!==pose||(!isClosing&&(playIntro||hadTrail))){
-      lastSeamDraw=now;
+    if(cycling||hadTap||redraw||lastView!==isClosing||lastPose!==pose||(!isClosing&&(playIntro||hadTrail))){
       drawScene({progress:pose,seconds:elapsed,seamTime,tap,fixed:calm||isClosing||(paused&&pose>.10),pointers},isClosing);
       lastView=isClosing;lastPose=pose;redraw=false;
     }
