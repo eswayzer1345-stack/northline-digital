@@ -7,12 +7,25 @@
   h1.replaceChildren(document.createTextNode(words.shift()),document.createElement('br'),document.createTextNode(words.join(' ')),el('span','','.'));
   const dialog=$('#case');
   let opener;
+  const interiors=new Map();
   function interiorView(project) {
     const variants=project.finishes;
     const figure=el('figure'),frame=el('div','variant-frame'),choices=el('div','variant-options');
     const caption=el('figcaption','variant-caption');
     caption.setAttribute('aria-live','polite');
-    let revision=0,selected=0,active=0;
+    let revision=0,selected=0,active=0,nearby=false,prepared=null;
+    function makeFrame(index,loading){
+      const item=variants[index],img=el('img','case-hero');
+      img.alt=item.name+' — вид от входа';img.loading=loading;img.decoding='async';img.src=item.src;
+      return img;
+    }
+    function prepare(){
+      if(!nearby||variants.length<2)return;
+      const index=(active+1)%variants.length;
+      if(prepared?.index===index)return;
+      const img=makeFrame(index,'eager');prepared={index,img};
+      img.decode().catch(()=>{});
+    }
     function addSamples(parent,finish){
       for(const color of finish.samples){
         const chip=el('i','material-chip');
@@ -24,27 +37,32 @@
     function describe(index){
       const item=variants[index];
       const title=el('strong','',(index+1)+' / '+variants.length+' · '+item.name);
-      caption.replaceChildren(title,document.createElement('br'));
-      addSamples(caption,item);
-      caption.append(document.createTextNode(' '+item.caption));
+      const details=el('span','finish-details');
+      addSamples(details,item);details.append(document.createTextNode(' '+item.caption));
+      if(caption.contains(choices)){
+        caption.firstElementChild.replaceWith(title);
+        caption.lastElementChild.replaceWith(details);
+      }else caption.append(title,choices,details);
     }
-    const first=image([variants[0].src,variants[0].name+' — вид от входа'],'case-hero');
-    first.loading='eager';frame.append(first);describe(0);
+    frame.append(makeFrame(0,'lazy'));describe(0);
     figure.append(frame,caption);
     if(variants.length===1)return figure;
     const cycle=el('button','','Следующий стиль →');cycle.type='button';
-    choices.append(cycle);frame.after(choices);
+    choices.append(cycle);
+    const observer=new IntersectionObserver(([entry])=>{
+      nearby=entry.isIntersecting;if(nearby)prepare();
+    },{rootMargin:'240px'});
+    observer.observe(figure);
     async function advance(step){
       const version=++revision;
       selected=(selected+step+variants.length)%variants.length;
-      const index=selected,item=variants[index];
+      const index=selected;
       if(index===active)return;
-      const next=image([item.src,item.name+' — вид от входа'],'case-hero');
-      next.loading='eager';
+      const next=prepared?.index===index?prepared.img:makeFrame(index,'eager');
       try{await next.decode()}catch{if(version===revision)selected=active;return}
       if(version!==revision||!figure.isConnected)return;
       frame.replaceChildren(frame.lastElementChild,next);
-      active=index;describe(index);
+      active=index;describe(index);prepare();
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
         await next.animate([{opacity:0},{opacity:1}],350).finished;
       if(frame.lastElementChild===next)frame.replaceChildren(next);
@@ -60,8 +78,13 @@
     opener=button;
     const body=$('#case-body');
     const title=el('h2','',project.name);title.id='case-name';
-    const hero=image(project.images[0],'case-hero');hero.loading='eager';
-    body.replaceChildren(el('p','eyebrow',project.category+' · Демо-проект'),title,project.finishes?interiorView(project):hero);
+    const interior=interiors.get(project);
+    const hero=interior?.view || image(project.images[0],'case-hero');
+    if(interior){
+      hero.querySelector('img').loading='eager';
+      dialog.addEventListener('close',()=>interior.preview.append(hero),{once:true});
+    }else hero.loading='eager';
+    body.replaceChildren(el('p','eyebrow',project.category+' · Демо-проект'),title,hero);
     for(const [label,key] of [['Задача','task'],['Роль студии','role'],['Решение','solution'],['Результат','result']]){
       const group=el('section','case-text');
       group.append(el('h3','',label),el('p','',project[key]));body.append(group);
@@ -76,20 +99,29 @@
   dialog.addEventListener('close',()=>opener?.focus({preventScroll:true}));
   projects.forEach((p,i)=>{
     const card=el('button','project-button'+(i===0?' feature':''));card.type='button';card.id='work-'+p.slug;card.setAttribute('aria-haspopup','dialog');card.setAttribute('aria-label','Открыть кейс «'+p.name+'»');
-    const art=el('span','project-figure'),img=image(p.images[0]);if(i===0)img.dataset.scParallax='-.15';
-    const plus=el('span','case-trigger','+');plus.setAttribute('aria-hidden','true');art.append(img,plus);
-    const meta=el('span','project-meta'),label=el('span');label.append(el('strong','',p.name),el('small','',p.caption));meta.append(label,el('span','project-type',p.category));
     card.onclick=()=>showCase(p,card);
     const container=$(i===0?'#featured':'#other-projects');
     if(p.finishes){
-      const preview=interiorView(p);
-      const frame=preview.querySelector('.variant-frame');
-      frame.replaceWith(card);card.append(frame,meta);
-      // Keep the case opener separate from the style control.
-      preview.className='interior-preview';
-      preview.querySelector('.variant-options button').id='boutique-styles';
+      const preview=el('article','interior-preview');
+      const view=interiorView(p),head=el('header','interior-heading');
+      const heading=el('div'),action=el('span','interior-action','Открыть кейс →');
+      heading.append(el('small','',p.category),el('h3','',p.name));
+      card.append(heading,action);head.append(card);
+      view.querySelector('.variant-options button').id='boutique-styles';
+      preview.append(head,view);interiors.set(p,{preview,view});
       container.append(preview);
     }else{
+      const art=el('span','project-figure');
+      const cover=p.slug==='maison-moka'?['assets/moka-menu-preview.jpg','Кофейная карта Maison Moka: эспрессо в фарфоре и раздел «Классика»']:p.images[0];
+      art.append(image(cover));
+      const meta=el('span','project-meta'),label=el('span');label.append(el('strong','',p.name),el('small','',p.caption));meta.append(label,el('span','project-type',p.category));
+      if(p.slug==='forma-privee'){
+        art.classList.add('lookbook-spread');
+        art.append(image(p.images[1],'lookbook-sketch'));
+      }else if(p.slug==='maison-moka'){
+        art.classList.add('coffee-menu-preview');
+      }
+      meta.append(el('span','case-link','Открыть кейс →'));
       card.append(art,meta);container.append(card);
     }
   });

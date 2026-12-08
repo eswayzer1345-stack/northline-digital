@@ -1,0 +1,9 @@
+.interior-heading .project-button{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:0 0 16px;color:var(--ivory)}
+.interior-heading small{font-size:.77rem;letter-spacing:.045em;color:var(--champagne)}
+.interior-heading h3{margin:5px 0 0;font-size:clamp(1.45rem,2.4vw,2.35rem);font-weight:550;letter-spacing:-.05em}
+.interior-action{font-size:.85rem;white-space:nowrap;line-height:2;color:var(--champagne)}
+.variant-caption{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0 24px}
+.variant-caption strong{flex:1 1 11rem;font-weight:550}
+.variant-caption .variant-options{margin:0}
+.variant-caption .finish-details{flex:1 0 100%;font-size:.88rem;line-height:1.55}
+.variant-caption .material-chip{border-color:transparent;border-radius:50%;vertical-align:baseline}

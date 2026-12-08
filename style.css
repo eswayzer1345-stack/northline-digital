@@ -52,7 +52,7 @@ h1 span,h2 span{color:var(--champagne)}
 .section-inner{width:min(100%,1820px);padding-inline:var(--gutter);margin:auto}
 .paper,#opening-art::after{background-color:var(--ivory);color:var(--ink);background-image:radial-gradient(rgb(54 47 40 / .12) .7px,transparent .8px);background-size:9px 9px}
 .work-section{padding:clamp(75px,9vw,150px) 0 clamp(24px,4vw,70px)}
-.work-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin:22px 0 clamp(34px,4.4vw,85px)}
+.work-head{display:flex;align-items:end;justify-content:space-between;gap:30px;margin:0 0 clamp(34px,4.4vw,85px)}
 .work-head h2,.contact-section h2,.end-copy h2,.kit-title{font-size:clamp(3.2rem,6.8vw,8rem)}
 .work-head p{font-size:1rem;line-height:1.45;color:#575450;letter-spacing:-.02em}
 .project-button{width:100%;text-align:left;background:none;padding:0;display:block}
@@ -164,7 +164,7 @@ dialog::backdrop{background:#08090bc9;backdrop-filter:blur(7px)}body:has(dialog[
   .mouse::after{content:"";position:absolute;left:4px;top:9px;width:6px;height:6px;transform:rotate(45deg);border-right:1.5px solid var(--champagne);border-bottom:1.5px solid var(--champagne)}
 }
 @media(max-width:680px){
-  .journey{height:365svh}
+  .journey{height:280vh;height:280svh}
   .stage{--hud-height:55px;--safe-bottom:env(safe-area-inset-bottom,0px);--safe-top:env(safe-area-inset-top,0px)}
   .mast{padding-top:env(safe-area-inset-top,0px);height:calc(60px + env(safe-area-inset-top,0px))}
   .stage::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(to bottom,rgba(10,16,21,.75),transparent 17%,transparent 42%,rgba(10,16,21,.78) 65%,rgba(10,16,21,.94));opacity:var(--reading-shade,1)}
@@ -173,15 +173,16 @@ dialog::backdrop{background:#08090bc9;backdrop-filter:blur(7px)}body:has(dialog[
   .intro h1{font-size:clamp(2.65rem,min(13vw,8.2svh),5rem)}
   .phrase-wrap{left:var(--gutter);right:var(--gutter);bottom:calc(var(--hud-height) + var(--safe-bottom) + 5.5svh)}
   .phrase-wrap p{font-size:clamp(1.7rem,8vw,2.75rem);max-width:19ch}
-  .stage-foot{min-height:var(--hud-height);display:grid;grid-template-columns:minmax(max-content,1fr) max-content max-content 38px;grid-template-areas:"hint count bars pause";column-gap:clamp(4px,1.9vw,10px);left:max(var(--gutter),env(safe-area-inset-left));right:max(var(--gutter),env(safe-area-inset-right))}
+  .stage-foot{min-height:var(--hud-height);display:grid;grid-template-columns:minmax(max-content,1fr) max-content max-content 44px;grid-template-areas:"hint count bars pause";column-gap:clamp(4px,1.9vw,10px);left:max(var(--gutter),env(safe-area-inset-left));right:max(var(--gutter),env(safe-area-inset-right))}
   .scroll-hint{grid-area:hint;letter-spacing:.11em;font-size:.66rem;gap:6px}
   .stage-tools{display:contents}.scene-index{grid-area:count;letter-spacing:.06em;gap:4px;font-size:.72rem}
   .scene-bars{grid-area:bars}.scene-bars a{width:24px;padding:0 3px;min-height:44px}
-  .motion{grid-area:pause;width:36px;height:36px;justify-self:end}
+  .motion{grid-area:pause;width:44px;height:44px;justify-self:end}
 }
-@media(max-width:380px){
-  .stage{--hud-height:60px}.stage-foot{grid-template-columns:minmax(max-content,1fr) 100px 36px;grid-template-areas:"hint bars pause" "count bars pause";grid-template-rows:1fr 1fr}
-  .scroll-hint{align-self:end}.scene-index{align-self:start;margin:3px 0 0 21px}.scene-bars a{width:25px}
+@media(max-width:680px){
+  .stage-foot{grid-template-columns:1fr max-content 44px;grid-template-areas:"hint bars pause"}
+  .scene-index{display:none}
+  html.still-scenes .stage-foot:has(.motion[hidden]){grid-template-columns:1fr max-content;grid-template-areas:"hint bars"}
 }
 @media(max-width:680px) and (max-height:620px){
   .intro h1{font-size:clamp(2.3rem,11vw,3rem);margin-block:5px}.intro>p{font-size:.875rem;line-height:1.3}
@@ -223,3 +224,13 @@ html.still-scenes .stage-foot:has(.motion[hidden]){grid-template-columns:minmax(
 .variant-options button{background:var(--ink);color:var(--ivory);border:0;border-radius:30px;padding:10px 18px}.variant-frame{aspect-ratio:1672/941}.variant-frame img{height:100%;max-height:none}
 
 .interior-preview .variant-options button{background:var(--champagne);color:var(--ink);min-height:44px;font-weight:600;scroll-margin-block:35vh}
+
+/* Let the wave recede immediately behind the desktop caption. */
+@media(min-width:901px){
+  .intro>p{position:relative;isolation:isolate;width:fit-content}
+  .intro>p::before{
+    content:"";position:absolute;z-index:-1;pointer-events:none;
+    inset:-.8em -1.6em;
+    background:radial-gradient(ellipse at center,rgba(17,27,36,.64) 0%,rgba(17,27,36,.49) 51%,transparent 75%);
+  }
+}
