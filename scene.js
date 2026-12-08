@@ -70,10 +70,17 @@
     float led(vec2 grid,float radius,float aa){
       return 1.-smoothstep(max(0.,radius-aa),radius+aa,length(fract(grid)-.5));
     }
-    vec3 surface(Hit h,float worldY){
+    vec3 surface(Hit h,float worldY,vec3 ray){
       vec2 grid=h.uv*29.;
       float cell=hash(floor(grid));float aa=clamp(95./res.y,.038,.19);
       float lamp=led(grid,.235,aa), core=led(grid,.125,aa);
+      // Average unresolved LED cells on narrow, oblique faces.
+      float incidence=max(.025,abs(dot(h.n,invModel()*ray)));
+      float footprint=58.*h.t/(res.y*focal*incidence);
+      float blend=mobile*smoothstep(.22,.62,footprint);
+      lamp=mix(lamp,.174,blend);
+      core=mix(core,.049,blend);
+      cell=mix(cell,.5,blend*assembled);
       float rim=exp(-h.edge*100.),lip=exp(-h.edge*260.);
       vec3 n=h.n;float light=.55+.45*max(0.,dot(n,normalize(vec3(-.6,.85,.7))));
       float sideLight=.51+.42*max(0.,dot(n,normalize(vec3(-.8,1.,.3))));
@@ -237,7 +244,7 @@
         if(logoOpacity>.001 && abs(hit.x)<4. && hit.z<3.){
           vec3 reflected=vec3(rd.x,-rd.y,rd.z);
           Hit r=traceLogo(hit+.002*reflected,reflected);
-          if(r.t<40.)color+=surface(r,(hit+reflected*r.t).y)*logoOpacity*(.095+.11*exp(-abs(hit.z)))*mix(1.,.34,mobile);
+          if(r.t<40.)color+=surface(r,(hit+reflected*r.t).y,reflected)*logoOpacity*(.095+.11*exp(-abs(hit.z)))*mix(1.,.34,mobile);
         }
         color+=champagne*exp(-abs(hit.x)*12.-abs(hit.z)*.76)*.34*landed*logoOpacity;
         float sill=abs(hit.z-entrance);
@@ -255,7 +262,7 @@
       pixelSeam(ro,rd,solidT,color);
       if(logoOpacity>.001){
         Hit h=traceLogo(ro,rd);
-        if(h.t<solidT){solidT=h.t;color=mix(color,surface(h,(ro+rd*h.t).y)+champagne*contactLight*(.22+led(h.uv*29.,.25,.12)),logoOpacity);}
+        if(h.t<solidT){solidT=h.t;color=mix(color,surface(h,(ro+rd*h.t).y,rd)+champagne*contactLight*(.22+led(h.uv*29.,.25,.12)),logoOpacity);}
         float tAxis=-dot(ro.xz,rd.xz)/max(.00001,dot(rd.xz,rd.xz));
         vec3 axisPoint=ro+rd*tAxis;
         float dist=length(axisPoint.xz);
@@ -409,7 +416,7 @@
         root.style.setProperty('--poster-x',(x*100)+'%');root.style.setProperty('--poster-y',((1-y)*100)+'%');
         staticFrame(root,closing,progress);return;
       }
-      const ratio=Math.min(devicePixelRatio||1,(phone?1:1.35),Math.sqrt(1350000/(root.clientWidth*height)));
+      const ratio=Math.min(devicePixelRatio||1,(phone?1.18:1.35),Math.sqrt(1350000/(root.clientWidth*height)));
       const w=Math.round(root.clientWidth*ratio),h=Math.round(height*ratio);
       if(w!==previousW||h!==previousH){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);previousW=w;previousH=h}
       gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,triangle);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
