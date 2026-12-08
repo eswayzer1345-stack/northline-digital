@@ -87,12 +87,12 @@
       float face=.68+.28*sin(h.uv.x*1.2+h.uv.y*.7)+.21*cos(h.uv.y*2.);
       float intensity=mix(light*face,sideLight*.82,h.side);
       float reveal=smoothstep((1.-assembled)*.76,(1.-assembled)*.76+.18,cell+.18);
-      vec3 metal=champagne*(.11+.10*light)*(.62+cell*.28)*mix(1.,.58,h.side);
+      vec3 metal=champagne*(.11+.10*light)*(.62+cell*.28)*mix(1.,mix(.58,.72,mobile),h.side);
       vec3 diode=mix(champagne,ivoryColor,cell*.45);
-      float innerLip=exp(-max(0.,h.cutDistance)*46.);
+      float innerLip=exp(-max(0.,h.cutDistance)*mix(46.,34.,mobile));
       float exposed=smoothstep(-.075,.075,worldY-tipY);
       float hot=exp(-abs(worldY-tipY)*5.);
-      vec3 cutLight=innerLip*exposed*(champagne*(.38+.28*h.side)+ivoryColor*(hot*.78+h.side*lip*.27));
+      vec3 cutLight=innerLip*exposed*(champagne*mix(.38+.28*h.side,.46+.47*h.side,mobile)+ivoryColor*(hot*.78+h.side*lip*.27));
       return (.8*metal+champagne*.09*exp(-abs(h.uv.y*.76+h.uv.x-.25)*2.)+diode*(lamp*(.91+cell*.69)+core*.47)*intensity
               +champagne*(rim*.43+lip*.75)*intensity+cutLight)*reveal;
     }
@@ -235,7 +235,7 @@
       float shade=exp(-hit.x*hit.x*.10-abs(hit.y)*.18);
       float glow=cursorGlow(uv,float(floorFace));
       vec3 color=ink*.53+mix(jade,champagne,.32)*(.014+.077*shade);
-      color+=(mix(jade,champagne,shade*.48)*(.07+shade*.19)+glow*champagne)*dots;
+      color+=(mix(jade,champagne,shade*.48)*mix(.07+shade*.19,.11+shade*.36,mobile)+glow*champagne)*dots;
       float logoOpacity=1.-smoothstep(.13,.225,travel);
       float landed=1.-smoothstep(-radius,-1.23,tipY);
       if(floorFace){
@@ -259,7 +259,7 @@
         color=mix(color,corridor(ro,rd),smoothstep(.025,.14,travel));
       }
       color+=champagne*contactLight*(.14+1.65*dots);
-      pixelSeam(ro,rd,solidT,color);
+      if(mobile<.5 || tap.z>=0.)pixelSeam(ro,rd,solidT,color);
       if(logoOpacity>.001){
         Hit h=traceLogo(ro,rd);
         if(h.t<solidT){solidT=h.t;color=mix(color,surface(h,(ro+rd*h.t).y,rd)+champagne*contactLight*(.22+led(h.uv*29.,.25,.12)),logoOpacity);}
@@ -268,9 +268,9 @@
         float dist=length(axisPoint.xz);
         float width=max(.0048,1.44*ro.z/(focal*res.y));
         float visible=step(0.,tAxis)*smoothstep(-.008,.012,solidT-tAxis)*logoOpacity;
-        visible*=1.-mobile*smoothstep(.83,.96,uv.y);
+        
         float segment=smoothstep(-.018,.018,axisPoint.y-tipY)*visible;
-        color+=segment*(champagne*(exp(-dist*53.)*.64+exp(-dist*14.)*.085)+ivoryColor*exp(-dist*dist/(width*width))*1.35);
+        color+=segment*(champagne*(exp(-dist*53.)*.64+mix(exp(-dist*14.)*.085,exp(-dist*11.)*.12,mobile))+ivoryColor*exp(-dist*dist/(width*width))*1.35);
         color+=ivoryColor*.84*exp(-length(vec2(dist,axisPoint.y-tipY))*39.)*visible;
         if(floorFace)color+=champagne*exp(-length(hit.xz*vec2(1.,.73))*16.)*landed*.95*logoOpacity;
       }
@@ -405,9 +405,9 @@
       const {progress,seconds,fixed,pointers,seamTime=0,tap}=state;
       const phone=root.clientWidth<=680, height=root.clientHeight;
       const aspect=root.clientWidth/height;
-      const cX=closing?.5:phone?.46:.717;
-      const cY=closing?.65:phone?.735:.52;
-      const scale=phone?Math.min(closing?.65:.68,aspect*1.10):closing?.74:Math.min(1.22,aspect*.74);
+      const cX=closing?.5:phone?.56:.717;
+      const cY=closing?.65:phone?.72:.52;
+      const scale=phone?Math.min(closing?.65:.70,aspect*(closing?1.10:1.27)):closing?.74:Math.min(1.22,aspect*.74);
       const aim=ease(.025,.23,progress);
       const x=cX+((phone?.50:.59)-cX)*aim+((phone?0:-.09)*ease(.31,.49,progress));
       const y=cY+((phone?.645:.53)-cY)*aim+((phone?-.145:-.03)*ease(.33,.51,progress));
@@ -416,7 +416,7 @@
         root.style.setProperty('--poster-x',(x*100)+'%');root.style.setProperty('--poster-y',((1-y)*100)+'%');
         staticFrame(root,closing,progress);return;
       }
-      const ratio=Math.min(devicePixelRatio||1,(phone?1.18:1.35),Math.sqrt(1350000/(root.clientWidth*height)));
+      const ratio=Math.min(devicePixelRatio||1,1.35,Math.sqrt(1350000/(root.clientWidth*height)));
       const w=Math.round(root.clientWidth*ratio),h=Math.round(height*ratio);
       if(w!==previousW||h!==previousH){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);previousW=w;previousH=h}
       gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,triangle);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
